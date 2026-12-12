@@ -34,18 +34,22 @@ const sysHi = Math.round(sysEn * r("hin_Deva", "qwen3"));
 ---
 
 <Base
-  title="yaptax: the Language Cost Index"
-  description="How many more tokens the same meaning costs outside English: 204 languages on 8 tokenizers, measured on the same 1,012 sentences. Free, open data."
+  title="yaptax: what your language costs in AI tokens"
+  description="See how many more tokens your language costs on each AI model, measure it on your own traffic, and cut it. 204 languages, free and open source."
   image="/og-cost.png"
 >
   <section class="hero page-hero t-graphite">
     <div class="wrap page-head">
-      <p class="label label--red">yaptax Index · v0 · free</p>
+      <p class="label label--red">yaptax · free and open source</p>
       <h1 class="display">What does your language cost?</h1>
       <p class="lede">
-        AI models charge by the token, and they slow down with every token. The same meaning takes more tokens outside
-        English. Here is how many more, for {langs.length} languages on {toks.length} tokenizers, measured on the same
-        1,012 sentences in every language.
+        AI models charge per token, and the same meaning takes more tokens outside English. See how many more, measure it
+        on your own traffic, then cut it.
+      </p>
+      <p class="links">
+        <a class="button" href="#check">Check your language →</a>
+        <a class="button button--ghost" href="#monitor">Measure your traffic</a>
+        <a class="button button--ghost" href="/cost/pricing">Pricing</a>
       </p>
       <ul class="facts">
         <li>
@@ -108,9 +112,8 @@ const sysHi = Math.round(sysEn * r("hin_Deva", "qwen3"));
         <div class="bars" data-bars aria-label="Token ratio to English on each tokenizer"></div>
       </div>
       <p class="note muted">
-        The tax is the share of spend that English would not need: 1 − 1/ratio. It assumes you pay per token at the
-        same price, which is how API pricing works. Bars show the 95% interval as a thin line where it is wide enough to
-        see.
+        The tax is the share of spend English would not need: 1 − 1/ratio, at the same price per token. The thin line on a
+        bar is the 95% interval.
       </p>
     </div>
   </section>
@@ -123,7 +126,7 @@ const sysHi = Math.round(sysEn * r("hin_Deva", "qwen3"));
           <h2>Paste a real prompt.</h2>
         </div>
         <p class="lede">
-          We count its tokens on OpenAI's two current tokenizers, in your browser. Your text is not sent anywhere.
+          Counted in your browser on two OpenAI tokenizers. Your text is not sent anywhere.
         </p>
       </div>
 
@@ -146,8 +149,7 @@ const sysHi = Math.round(sysEn * r("hin_Deva", "qwen3"));
         <div>
           <p class="label">A whole file of prompts?</p>
           <p>
-            <strong>yaptax</strong> counts them per language on your own machine and tells you how many tokens are
-            language tax. Open source, MIT. Nothing is uploaded.
+            <strong>yaptax</strong> counts them per language on your own machine. Nothing is uploaded to us.
           </p>
         </div>
         <pre><code>pip install yaptax
@@ -157,11 +159,113 @@ yaptax measure prompts.jsonl --spend 2000</code></pre>
     </div>
   </section>
 
+  <section class="section dots" id="monitor">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="label">03 · Your real traffic</p>
+          <h2>See the tax as it happens.</h2>
+        </div>
+        <p class="lede">
+          New in 0.7: <strong>yaptax monitor</strong> counts the AI calls your product makes and shows what to change
+          first.
+        </p>
+      </div>
+      <div class="monitor">
+        <figure class="card shot">
+          <img
+            src="/yaptax-monitor-demo.webp"
+            width="1800"
+            height="985"
+            loading="lazy"
+            decoding="async"
+            alt="The yaptax monitor dashboard on demo data: 44.0% of tokens are language tax, 87,335 tokens over 600 calls, and a bar chart of tokens per day split into language tax and what English would need."
+          />
+          <figcaption class="muted">The built-in demo: sample messages we wrote, not customer traffic.</figcaption>
+        </figure>
+        <div class="monitor-how">
+          <p class="label">Try the demo</p>
+          <pre><code>pip install yaptax
+yaptax monitor demo</code></pre>
+          <p class="label">Connect your app</p>
+          <pre><code>client = yaptax.watch(OpenAI())</code></pre>
+          <ul>
+            <li>Works with OpenAI and Anthropic clients in Python, or any language through a local proxy.</li>
+            <li>Stores token counts, never prompt text.</li>
+            <li>Runs on your own machine. No account.</li>
+          </ul>
+          <p>
+            <a class="button button--ghost" href="https://github.com/NeuroTitan-Hub/yaptax#yaptax-monitor-the-language-tax-on-your-real-traffic" rel="noopener">Monitor docs →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section t-concrete" id="cut">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">04 · How to cut it</p>
+        <h2>Same meaning, fewer tokens.</h2>
+      </div>
+      <div class="cuts">
+        <article class="card cut" data-reveal>
+          <p class="cut-num">{cut(r("hin_Deva", "qwen3"), r("hin_Deva", "o200k"))}% fewer</p>
+          <h3>Pick the tokenizer that suits the language.</h3>
+          <p>
+            Hindi on Qwen3's tokenizer needs {fmt(r("hin_Deva", "qwen3"))}× English's tokens; on GPT-4o's,{" "}
+            {fmt(r("hin_Deva", "o200k"))}×. Tamil: {fmt(tamil.r[ti("qwen3")][0])}× against {fmt(tamil.r[ti("o200k")][0])}×,{" "}
+            {cut(tamil.r[ti("qwen3")][0], tamil.r[ti("o200k")][0])}% fewer.
+          </p>
+        </article>
+        <article class="card cut" data-reveal>
+          <p class="cut-num">No single winner</p>
+          <h3>Route each language to its best model.</h3>
+          <p>
+            Of the four current tokenizers here, {label(bestOf(amharic, modern))} is the most efficient for Amharic{" "}
+            ({fmt(amharic.r[ti(bestOf(amharic, modern))][0])}× against GPT-4o's {fmt(amharic.r[ti("o200k")][0])}×), and{" "}
+            {label(bestOf(thai, modern))} for Thai ({fmt(thai.r[ti(bestOf(thai, modern))][0])}× against{" "}
+            {fmt(thai.r[ti("o200k")][0])}×). One model for every language leaves savings behind.
+          </p>
+        </article>
+        <article class="card cut" data-reveal>
+          <p class="cut-num">{(sysHi - sysEn).toLocaleString("en-US")} fewer</p>
+          <h3>Keep the fixed instructions in English.</h3>
+          <p>
+            A bot's instructions go out with every request. {sysEn.toLocaleString("en-US")} tokens of English
+            instructions are about {sysHi.toLocaleString("en-US")} if written in Hindi on Qwen3. The bot can still answer
+            in Hindi; check that its answers stay as good.
+          </p>
+        </article>
+      </div>
+      <p class="note muted">
+        Fewer tokens is not always cheaper or better: prices and answer quality differ by model. Check both before you
+        switch; <code>yaptax quality</code> compares the answers for you.
+      </p>
+      <div class="router card">
+        <div>
+          <p class="label">Do it automatically</p>
+          <p>
+            <strong>yaptax Router</strong> sends each request to the cheapest model you allow for its language, and shows
+            what that saved. Your keys stay with you.
+          </p>
+        </div>
+        <pre><code>pip install "yaptax[router]"
+yaptax demo --open</code></pre>
+        <p><a class="button button--ghost" href="https://github.com/NeuroTitan-Hub/yaptax#yaptax-router-cut-the-tax-automatically" rel="noopener">Router docs →</a></p>
+      </div>
+      <p class="note muted">
+        The demo uses a fake provider with equal prices, so its savings come only from tokens. The Router has not run on
+        customer traffic yet.
+      </p>
+    </div>
+  </section>
+
   <section class="section t-concrete" id="index">
     <div class="wrap">
       <div class="section-head section-head--split">
         <div>
-          <p class="label">03 · The full index</p>
+          <p class="label">05 · The full index</p>
           <h2>All {langs.length} languages.</h2>
         </div>
         <div class="filters">
@@ -223,93 +327,40 @@ yaptax measure prompts.jsonl --spend 2000</code></pre>
     </div>
   </section>
 
-  <section class="section t-concrete" id="cut">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="label">04 · How to cut it</p>
-        <h2>Same meaning, fewer tokens.</h2>
-      </div>
-      <div class="cuts">
-        <article class="card cut" data-reveal>
-          <p class="cut-num">{cut(r("hin_Deva", "qwen3"), r("hin_Deva", "o200k"))}% fewer</p>
-          <h3>Pick the tokenizer that suits the language.</h3>
-          <p>
-            Hindi on Qwen3's tokenizer needs {fmt(r("hin_Deva", "qwen3"))}× English's tokens; on GPT-4o's,{" "}
-            {fmt(r("hin_Deva", "o200k"))}×. Tamil: {fmt(tamil.r[ti("qwen3")][0])}× against {fmt(tamil.r[ti("o200k")][0])}×,{" "}
-            {cut(tamil.r[ti("qwen3")][0], tamil.r[ti("o200k")][0])}% fewer.
-          </p>
-        </article>
-        <article class="card cut" data-reveal>
-          <p class="cut-num">No single winner</p>
-          <h3>Route each language to its best model.</h3>
-          <p>
-            Of the four current tokenizers here, {label(bestOf(amharic, modern))} is the most efficient for Amharic{" "}
-            ({fmt(amharic.r[ti(bestOf(amharic, modern))][0])}× against GPT-4o's {fmt(amharic.r[ti("o200k")][0])}×), and{" "}
-            {label(bestOf(thai, modern))} for Thai ({fmt(thai.r[ti(bestOf(thai, modern))][0])}× against{" "}
-            {fmt(thai.r[ti("o200k")][0])}×). One model for every language leaves savings behind.
-          </p>
-        </article>
-        <article class="card cut" data-reveal>
-          <p class="cut-num">{(sysHi - sysEn).toLocaleString("en-US")} fewer</p>
-          <h3>Keep the fixed instructions in English.</h3>
-          <p>
-            A bot's instructions go out with every request. {sysEn.toLocaleString("en-US")} tokens of English
-            instructions are about {sysHi.toLocaleString("en-US")} if written in Hindi on Qwen3. The bot can still answer
-            in Hindi; check that its answers stay as good.
-          </p>
-        </article>
-      </div>
-      <p class="note muted">
-        Fewer tokens is not the same as cheaper or better: prices per token differ, and so does answer quality in each
-        language. The yaptax Audit measures all three on your own traffic and ranks the fixes.{" "}
-        <a href={`mailto:${SITE.email}?subject=yaptax%20Audit`}>Ask for one</a>.
-      </p>
-      <div class="router card">
-        <div>
-          <p class="label">Do it automatically</p>
-          <p>
-            <strong>yaptax Router</strong> sits between your app and your models. For each request it picks the cheapest
-            model you allow for that language, falls back if one is down, and shows the saving on a live dashboard. Open
-            source; your keys stay with you.
-          </p>
-        </div>
-        <pre><code>pip install "yaptax[router]"
-yaptax demo --open</code></pre>
-        <p><a class="button button--ghost" href="https://github.com/NeuroTitan-Hub/yaptax#yaptax-router-cut-the-tax-automatically" rel="noopener">Router docs →</a></p>
-      </div>
-      <p class="note muted">
-        The demo runs on a built-in fake provider where every model has the same price, so its savings come only from
-        tokens. Version 0 has not yet run on real traffic.
-      </p>
-    </div>
-  </section>
-
   <section class="section" id="method">
     <div class="wrap method">
       <div>
-        <p class="label">05 · How we measured</p>
-        <h2>One text, 204 languages.</h2>
+        <p class="label">06 · How we measured</p>
+        <h2>One text, {langs.length} languages.</h2>
       </div>
       <div class="prose">
         <p>
-          FLORES-200 is the same 1,012 sentences, professionally translated into 204 languages. We ran every
-          language through each tokenizer and divided its token count by English's. A ratio of 2 means the same meaning
-          costs twice the tokens. The 95% intervals come from resampling the sentences 2,000 times.
+          FLORES-200 is the same 1,012 sentences, professionally translated. We counted every language on each tokenizer
+          and divided by English. It is news-style text, so your own ratio will differ.
         </p>
         <p>
-          Tokenizers from Anthropic and Google are not in v0, because they are not published as files. They are next on
-          our list. So are a dated price table, so the Index can show cost in dollars per model, and more open
-          tokenizers.
+          Claude and Gemini are not in the Index, because their tokenizers are not published. yaptax can still count your
+          own text on both with your API key.
         </p>
+        <p><a href="/blog/sentence-cost-in-electrons">Full method, checks and limits →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dots" id="free-check">
+    <div class="wrap method">
+      <div>
+        <p class="label">07 · Free Language Cost Check</p>
+        <h2>Want us to measure it?</h2>
+      </div>
+      <div class="prose">
         <p>
-          The method, the checks and what is wrong with it are in our first post,
-          <a href="/blog/sentence-cost-in-electrons">What does a sentence cost in electrons?</a> Every number here is
-          rebuilt from that post's published data by one script.
+          Email us your languages and models. We tell you how to send 20 to 500 prompts privately, and within a week you
+          get your language tax, a comparison with three other models and a rough savings range.
         </p>
-        <p>
-          <strong>Want this measured on your own traffic?</strong> We run a yaptax Audit: your real prompts, per
-          language, on your model and the alternatives, with fixes measured before and after. Write to
-          <a href={`mailto:${SITE.email}?subject=Language%20Cost%20Audit`}>{SITE.email}</a>.
+        <p class="links">
+          <a class="button" href={`mailto:${SITE.email}?subject=Free%20Language%20Cost%20Check`}>Ask for a free check →</a>
+          <a class="button button--ghost" href="/cost/pricing">See the plans</a>
         </p>
       </div>
     </div>
@@ -654,6 +705,58 @@ yaptax demo --open</code></pre>
     line-height: 1.6;
   }
 
+  .monitor {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 2rem 2.5rem;
+    align-items: start;
+  }
+
+  .shot {
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot figcaption {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.875rem;
+  }
+
+  .monitor-how {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .monitor-how p {
+    margin: 0;
+  }
+
+  .monitor-how pre {
+    margin: 0 0 0.5rem;
+    overflow-x: auto;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--paper-2);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .monitor-how ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+  }
+
   .cut-num {
     font-family: var(--mono);
     font-size: clamp(1.4rem, 2.6vw, 1.9rem);
@@ -686,6 +789,7 @@ yaptax demo --open</code></pre>
     .cli,
     .cuts,
     .router,
+    .monitor,
     .method {
       grid-template-columns: 1fr;
     }

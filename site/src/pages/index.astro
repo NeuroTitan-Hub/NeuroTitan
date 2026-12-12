@@ -58,6 +58,9 @@ const numbers = [
           <a class="btn btn--light" href="/ai">Explore NeuroTitan AI <span aria-hidden="true">→</span></a>
           <a class="btn btn--glass" href="/research">Research areas</a>
         </div>
+        <p class="hero-new">
+          <a href="/cost"><span class="label label--red">New</span> yaptax: see what your language costs in AI tokens →</a>
+        </p>
       </div>
       <figure class="hero-figure" aria-hidden="true">
         <canvas data-figure></canvas>
@@ -396,6 +399,19 @@ const numbers = [
     font-style: italic;
     min-height: 1em;
     white-space: nowrap;
+  }
+
+  .hero-new {
+    margin: 1.25rem 0 0;
+  }
+
+  .hero-new a {
+    color: var(--ink);
+    text-underline-offset: 0.25em;
+  }
+
+  .hero-new .label {
+    margin-right: 0.5rem;
   }
 
   .hero-lede {
