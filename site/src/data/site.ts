@@ -117,27 +117,28 @@ export type Product = {
 /** Only things that exist. Status words are deliberate: see the office audit, finding F1. */
 export const PRODUCTS: Product[] = [
   {
+    name: "yaptax",
+    status: "Open source",
+    kind: "live",
+    summary:
+      "Measures the language tax: the extra tokens AI models charge when your users don't write in English. Run it on a file of prompts, or on your product's live traffic with yaptax monitor. Everything stays on your machine.",
+    points: ["Live dashboard and weekly report", "Counts only, no prompt text stored", "pip install yaptax"],
+    links: [
+      { label: "See it", href: "/cost#monitor" },
+      { label: "Pricing", href: "/cost/pricing" },
+      { label: "Code", href: "https://github.com/NeuroTitan-Hub/yaptax" },
+    ],
+  },
+  {
     name: "yaptax Index",
     status: "Free",
     kind: "live",
     summary:
-      "The free Language Cost Index: how many more tokens the same meaning costs outside English, for 204 languages on 8 tokenizers. Tokens are what AI models charge for and what make them slow. Paste your own text to count it in your browser.",
-    points: ["204 languages, 8 tokenizers, 95% intervals", "Calculator for your monthly spend", "Open data: JSON and CSV"],
+      "How many more tokens the same meaning costs outside English, for 204 languages on 8 tokenizers. Pick a language and a model, or paste your own text.",
+    points: ["204 languages, 95% intervals", "Calculator for your monthly spend", "Open data: JSON and CSV"],
     links: [
       { label: "Open the Index", href: "/cost" },
       { label: "Method", href: "/blog/sentence-cost-in-electrons" },
-    ],
-  },
-  {
-    name: "yaptax CLI",
-    status: "Open source",
-    kind: "live",
-    summary:
-      "A command-line tool that measures the language tax in your own prompts: tokens per language on the tokenizers your models use, and how many English would not need. Runs on your machine; nothing is uploaded.",
-    points: ["jsonl, csv or text in", "GPT-4o, GPT-4 and open-model tokenizers", "Counts match the Index exactly"],
-    links: [
-      { label: "Code", href: "https://github.com/NeuroTitan-Hub/yaptax" },
-      { label: "How to use it", href: "/cost#paste" },
     ],
   },
   {
@@ -145,11 +146,11 @@ export const PRODUCTS: Product[] = [
     status: "Open source",
     kind: "live",
     summary:
-      "Cuts the language tax automatically. A drop-in, OpenAI-compatible endpoint that sends each request to the cheapest model you allow for its language, and shows what that saved on a live dashboard. Teams use their own keys. Version 0: tested on a built-in demo provider, not yet on real traffic.",
-    points: ["One-line change: point your OpenAI client at it", "Per-language rules, fallback, streaming", "Try it free: yaptax demo"],
+      "Sends each request to the cheapest model you allow for its language, and shows what that saved. Works with your OpenAI client and your own keys. Tested on a built-in demo and local models, not yet on customer traffic.",
+    points: ["One-line change in your app", "Rules per language, with a fallback", "Try it free: yaptax demo"],
     links: [
-      { label: "Code and docs", href: "https://github.com/NeuroTitan-Hub/yaptax#yaptax-router-cut-the-tax-automatically" },
       { label: "How it saves", href: "/cost#cut" },
+      { label: "Code and docs", href: "https://github.com/NeuroTitan-Hub/yaptax#yaptax-router-cut-the-tax-automatically" },
     ],
   },
   {

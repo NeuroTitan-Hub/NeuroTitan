@@ -1,0 +1,423 @@
+---
+// Approved prices: Team and Audit (A41); Pro, Max and API (A56, 2026-12-12).
+// Enterprise has no public price on purpose (gg, 2026-12-12).
+// No payment steps here until a payment provider exists (A35): people email us first.
+import Base from "../../layouts/Base.astro";
+import { SITE } from "../../data/site";
+
+const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
+
+type Plan = {
+  id: string;
+  name: string;
+  status: string;
+  live: boolean;
+  price: string;
+  per?: string;
+  yearly?: string;
+  note: string;
+  who: string;
+  points: string[];
+  cta: { label: string; href: string };
+  ghost: boolean;
+};
+
+const plans: Plan[] = [
+  {
+    id: "free",
+    name: "Free",
+    status: "Open source",
+    live: true,
+    price: "$0",
+    per: "forever",
+    note: "No account, no limits.",
+    who: "Everyone.",
+    points: [
+      "Index of 204 languages on 8 tokenizers",
+      "Measure and slim your prompts",
+      "Monitor: live dashboard and weekly report",
+      "Router: cheapest model you allow, per language",
+      "Works inside Claude Desktop and Claude Code",
+    ],
+    cta: { label: "pip install yaptax", href: "https://pypi.org/project/yaptax/" },
+    ghost: true,
+  },
+  {
+    id: "pro",
+    name: "yaptax Pro",
+    status: "Coming with yaptax 0.8",
+    live: false,
+    price: "$15",
+    per: "a month",
+    yearly: "or $150 a year, 2 months free",
+    note: "Free during early access. ₹999 a month or ₹9,999 a year in India.",
+    who: "Solo developers.",
+    points: [
+      "Everything in Free",
+      "Hosted dashboard, open it from any device",
+      "3 apps or machines, 90 days of history",
+      "Weekly email and alerts",
+      "Model prices kept up to date",
+    ],
+    cta: { label: "Follow releases", href: "https://github.com/NeuroTitan-Hub/yaptax/releases" },
+    ghost: true,
+  },
+  {
+    id: "max",
+    name: "yaptax Max",
+    status: "Planned, after Pro",
+    live: false,
+    price: "$39",
+    per: "a month",
+    yearly: "or $390 a year, 2 months free",
+    note: "₹2,999 a month or ₹29,999 a year in India.",
+    who: "Developers running many apps.",
+    points: [
+      "Everything in Pro",
+      "10 apps or machines, 1 year of history",
+      "Daily checks, alerts by email or webhook",
+      "Router rules written from your traffic",
+      "50,000 API calls a month",
+    ],
+    cta: { label: "Follow releases", href: "https://github.com/NeuroTitan-Hub/yaptax/releases" },
+    ghost: true,
+  },
+  {
+    id: "team",
+    name: "yaptax Team",
+    status: "Available now",
+    live: true,
+    price: "$199",
+    per: "a month",
+    note: "7 days free. ₹9,999 a month in India.",
+    who: "Startups with users outside English. Up to 10 people and 25 apps.",
+    points: [
+      "Everything in Free",
+      "We set it up on your server in 1 hour",
+      "Rules for each language you serve",
+      "Weekly review: your top 3 fixes, in money",
+      "Monthly answer-quality check",
+      "Reply within 1 business day",
+    ],
+    cta: { label: "Start 7 days free", href: mail("yaptax Team: 7 days free") },
+    ghost: false,
+  },
+  {
+    id: "enterprise",
+    name: "yaptax Enterprise",
+    status: "By request",
+    live: true,
+    price: "Your own plan",
+    note: "We agree the scope and price on a call.",
+    who: "60 or more people, or more than Team covers.",
+    points: [
+      "Everything in Team, sized to you",
+      "A full Audit to start",
+      "Runs on your own servers",
+      "Data agreement before you share anything",
+      "One named contact",
+    ],
+    cta: { label: "Get your own plan", href: mail("yaptax Enterprise: our own plan") },
+    ghost: true,
+  },
+  {
+    id: "audit",
+    name: "yaptax Audit",
+    status: "Available now",
+    live: true,
+    price: "$1,000",
+    per: "a project",
+    note: "For the first 3 teams, then from $3,000. ₹50,000 in India.",
+    who: "Companies that want one clear answer.",
+    points: [
+      "Up to 2,000 of your prompts, on every candidate model",
+      "Answer quality checked per language",
+      "Savings per month at your real prices",
+      "Report, Router config and a call",
+      "Audit Lite for small teams: $299 (₹15,000)",
+    ],
+    cta: { label: "Ask for a free check", href: mail("Free Language Cost Check") },
+    ghost: true,
+  },
+];
+
+const groups = [
+  { title: "For developers", ids: ["free", "pro", "max"] },
+  { title: "For companies", ids: ["team", "enterprise", "audit"] },
+].map((g) => ({ title: g.title, plans: g.ids.map((id) => plans.find((p) => p.id === id)!) }));
+
+// Planned: there is no hosted API yet. Prices approved in A56.
+const api = [
+  {
+    name: "Ratios",
+    what: "What a language costs on each tokenizer, from the Language Cost Index.",
+    price: "Free",
+  },
+  {
+    name: "Measure",
+    what: "Send a text. Get its language, token count and language tax.",
+    price: "$0.50 per 1,000 calls",
+  },
+  {
+    name: "Slim",
+    what: "Send a prompt. Get the same prompt back with the wasted tokens cut.",
+    price: "$1 per 1,000 calls",
+  },
+];
+
+const faq = [
+  {
+    q: "Is the free version limited?",
+    a: "No. It is open source (MIT) and runs on your own machine. You pay only your model provider.",
+  },
+  {
+    q: "Do you see my prompts?",
+    a: "Not with Free, Pro or Max: only token counts are stored. For Team you send us counts, and choose up to 20 prompts a month for the quality check. For an Audit you share a sample under a one-page data agreement, and we delete it after the report. The planned API has to read the text you send to count it.",
+  },
+  {
+    q: "When do Pro, Max and the API open?",
+    a: "Pro comes first, with yaptax 0.8, and is free during early access. Max and the API come later and have no date yet.",
+  },
+  {
+    q: "How does the free week work?",
+    a: "Email us. We set yaptax up with you and you get 7 days free, no card needed. If you stop, the free tools keep working.",
+  },
+  {
+    q: "Which models does it cover?",
+    a: "Exact counts for OpenAI's tokenizers. Claude and Gemini are counted with your own API key, or estimated and marked as approximate.",
+  },
+  {
+    q: "Do you have SOC 2?",
+    a: "Not yet. The free tools run entirely on your servers, so no data has to reach us.",
+  },
+];
+---
+
+<Base
+  title="yaptax pricing"
+  description="yaptax is free and open source with no limits. Hosted plans for developers, a weekly language-tax review for teams, and custom plans for larger companies."
+  image="/og-cost.png"
+>
+  <section class="hero page-hero t-graphite">
+    <div class="wrap page-head">
+      <p class="label label--red">yaptax · pricing</p>
+      <h1 class="display">Free to measure. Pay when we cut it.</h1>
+      <p class="lede">
+        The tools are free and open source. Pay only if you want us to host them or find the savings for you.
+      </p>
+    </div>
+  </section>
+
+  <section class="section dots">
+    <div class="wrap groups">
+      {
+        groups.map((g) => (
+          <div>
+            <h2 class="group-title">{g.title}</h2>
+            <div class="plans">
+              {g.plans.map((p) => (
+          <article class={`plan card ${p.id === "team" ? "plan--lead" : ""}`} id={p.id}>
+            <p class="plan-head">
+              <span class={`pill ${p.live ? "pill--live" : "pill--dev"}`}>{p.status}</span>
+            </p>
+            <p class="label">{p.name}</p>
+            <p class="price">
+              <strong>{p.price}</strong> {p.per && <span class="muted">{p.per}</span>}
+            </p>
+            {p.yearly && <p class="yearly">{p.yearly}</p>}
+            <p class="note">{p.note}</p>
+            <p class="who muted">{p.who}</p>
+            <ul class="points">
+              {p.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+            <p class="cta">
+              <a
+                class={`button ${p.ghost ? "button--ghost" : ""}`}
+                href={p.cta.href}
+                rel={p.cta.href.startsWith("http") ? "noopener" : undefined}
+              >
+                {p.cta.label} →
+              </a>
+            </p>
+          </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" id="api">
+    <div class="wrap two">
+      <div class="section-head">
+        <p class="plan-head"><span class="pill pill--dev">Planned, after Pro</span></p>
+        <p class="label">01 · API</p>
+        <h2>Pay for what you call.</h2>
+        <p class="muted">
+          For apps that can't run Python. The first 1,000 calls each month are free.
+        </p>
+      </div>
+      <dl class="api">
+        {
+          api.map((a) => (
+            <div>
+              <dt>{a.name}</dt>
+              <dd class="muted">{a.what}</dd>
+              <dd class="api-price">{a.price}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section dots">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label">02 · Questions</p>
+        <h2>Before you ask.</h2>
+      </div>
+      <dl class="faq">
+        {
+          faq.map((f) => (
+            <div class="card qa">
+              <dt>{f.q}</dt>
+              <dd class="muted">{f.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="contact muted">
+        Something else? <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · See what your language costs on the{" "}
+        <a href="/cost">Language Cost Index</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .groups {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .group-title {
+    margin-bottom: 1.25rem;
+  }
+
+  .api {
+    margin: 0;
+  }
+
+  .api > div {
+    display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    gap: 0.35rem 1.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .api-price {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(1.5rem, 3vw, 2rem);
+  }
+
+  .plan-head {
+    display: flex;
+  }
+
+  .yearly {
+    margin-top: -0.5rem;
+    font-weight: 500;
+  }
+
+  .plan--lead {
+    border-color: var(--red);
+  }
+
+  .price strong {
+    font-size: clamp(2.1rem, 3.2vw, 2.6rem);
+    font-weight: 450;
+    letter-spacing: -0.02em;
+  }
+
+  .note {
+    font-size: 0.95rem;
+  }
+
+  .who {
+    font-size: 0.95rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .points {
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+    padding-left: 1.1rem;
+    color: var(--ink-2);
+    flex: 1;
+  }
+
+  .cta {
+    margin-top: 0.75rem;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+
+  .faq {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 1rem;
+  }
+
+  .qa {
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+  }
+
+  dt {
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .contact {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 760px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+
+    .api > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
