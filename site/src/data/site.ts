@@ -146,10 +146,11 @@ export const PRODUCTS: Product[] = [
     status: "Open source",
     kind: "live",
     summary:
-      "Sends each request to the cheapest model you allow for its language, and shows what that saved. Works with your OpenAI client and your own keys. Tested on a built-in demo and local models, not yet on customer traffic.",
-    points: ["One-line change in your app", "Rules per language, with a fallback", "Try it free: yaptax demo"],
+      "Sends each request to the cheapest model you allow for its language. New: autopilot tests a cheaper model on your real traffic, goes back by itself if answers get worse, and proves the saving. Tested on built-in demos and local models, not yet on customer traffic.",
+    points: ["One-line change in your app", "Your keys, your rules per language", "Try it free: yaptax autopilot demo"],
     links: [
       { label: "How it saves", href: "/cost#cut" },
+      { label: "Autopilot", href: "/cost#autopilot" },
       { label: "Code and docs", href: "https://github.com/NeuroTitan-Hub/yaptax#yaptax-router-cut-the-tax-automatically" },
     ],
   },
