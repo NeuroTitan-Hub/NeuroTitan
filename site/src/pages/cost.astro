@@ -31,11 +31,21 @@ const label = (id: string) => toks[ti(id)].label;
 const sysEn = 1000;
 const sysHi = Math.round(sysEn * r("hin_Deva", "qwen3"));
 
+// One real run of `yaptax autopilot demo` (yaptax 0.8.0, 2026-12-23). The chats, models and prices are made up,
+// and every run gives slightly different numbers. Never present these as a customer's savings.
+const receipt = [
+  ["Chats on the cheaper model", "195"],
+  ["Chats in the control group", "205"],
+  ["Best estimate of the saving", "$0.101"],
+  ["95% range", "$0.092 to $0.111"],
+  ["Cost of the quality checks", "−$0.023"],
+];
+
 ---
 
 <Base
   title="yaptax: what your language costs in AI tokens"
-  description="See how many more tokens your language costs on each AI model, measure it on your own traffic, and cut it. 204 languages, free and open source."
+  description="See how many more tokens your language costs on each AI model, measure it on your own traffic, cut it, and prove what you saved. 204 languages, free and open source."
   image="/og-cost.png"
 >
   <section class="hero page-hero t-graphite">
@@ -44,11 +54,12 @@ const sysHi = Math.round(sysEn * r("hin_Deva", "qwen3"));
       <h1 class="display">What does your language cost?</h1>
       <p class="lede">
         AI models charge per token, and the same meaning takes more tokens outside English. See how many more, measure it
-        on your own traffic, then cut it.
+        on your own traffic, cut it, and prove what you saved.
       </p>
       <p class="links">
         <a class="button" href="#check">Check your language →</a>
         <a class="button button--ghost" href="#monitor">Measure your traffic</a>
+        <a class="button button--ghost" href="#autopilot">Switch models safely</a>
         <a class="button button--ghost" href="/cost/pricing">Pricing</a>
       </p>
       <ul class="facts">
@@ -167,7 +178,7 @@ yaptax measure prompts.jsonl --spend 2000</code></pre>
           <h2>See the tax as it happens.</h2>
         </div>
         <p class="lede">
-          New in 0.7: <strong>yaptax monitor</strong> counts the AI calls your product makes and shows what to change
+          <strong>yaptax monitor</strong> counts the AI calls your product makes and shows what to change
           first.
         </p>
       </div>
@@ -240,7 +251,7 @@ yaptax monitor demo</code></pre>
       </div>
       <p class="note muted">
         Fewer tokens is not always cheaper or better: prices and answer quality differ by model. Check both before you
-        switch; <code>yaptax quality</code> compares the answers for you.
+        switch; <a href="#autopilot">autopilot</a> checks the answers on your own traffic.
       </p>
       <div class="router card">
         <div>
@@ -261,11 +272,87 @@ yaptax demo --open</code></pre>
     </div>
   </section>
 
+  <section class="section dots" id="autopilot">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="label">05 · Switch safely</p>
+          <h2>Cheaper, but only if the answers hold up.</h2>
+        </div>
+        <p class="lede">
+          New in 0.8: <strong>yaptax autopilot</strong> tests a cheaper model on your real traffic, one language at a
+          time, and shows what it really saved.
+        </p>
+      </div>
+      <div class="pilot">
+        <ol class="steps">
+          <li>
+            <h3>Check</h3>
+            <p>
+              Your users keep the model they have. In the background, the cheaper model answers some of the same chats and
+              a judge model compares the two answers.
+            </p>
+          </li>
+          <li>
+            <h3>Split</h3>
+            <p>
+              Good answers? You send it part of the chats, picked by chance. The rest stay where they are, as a control
+              group.
+            </p>
+          </li>
+          <li>
+            <h3>Stop</h3>
+            <p>Too many bad answers, and that language goes back to your old model by itself.</p>
+          </li>
+          <li>
+            <h3>Prove</h3>
+            <p>You get a savings receipt with the cost of the checks taken off. The maths is open, so anyone can redo it.</p>
+          </li>
+        </ol>
+        <div class="receipt card">
+          <p class="label label--red">Demo receipt · made-up data</p>
+          <dl>
+            {
+              receipt.map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))
+            }
+            <div class="total">
+              <dt>Proven saving</dt>
+              <dd>$0.069</dd>
+            </div>
+          </dl>
+          <p class="muted small">
+            From one run of the built-in demo. The chats, models and prices are made up: this is not a customer's saving.
+            Proven means the low end of the range, minus the checks.
+          </p>
+        </div>
+      </div>
+      <div class="router card">
+        <div>
+          <p class="label">Try the demo</p>
+          <p>Fake models, no keys, nothing to pay. It takes a few seconds.</p>
+        </div>
+        <pre><code>pip install "yaptax[router]"
+yaptax autopilot demo</code></pre>
+        <p><a class="button button--ghost" href="https://github.com/NeuroTitan-Hub/yaptax#autopilot-switch-only-when-the-answers-hold-up-and-prove-the-saving" rel="noopener">Autopilot docs →</a></p>
+      </div>
+      <p class="note muted">
+        Autopilot has not run on customer traffic yet. The judge is a model and can be wrong, so read some answers
+        yourself too. Checks cost money, and you set the limit. A claim needs at least 100 chats in each group. Your
+        prompts go only to the model providers in your own setup, never to us.
+      </p>
+    </div>
+  </section>
+
   <section class="section t-concrete" id="index">
     <div class="wrap">
       <div class="section-head section-head--split">
         <div>
-          <p class="label">05 · The full index</p>
+          <p class="label">06 · The full index</p>
           <h2>All {langs.length} languages.</h2>
         </div>
         <div class="filters">
@@ -330,7 +417,7 @@ yaptax demo --open</code></pre>
   <section class="section" id="method">
     <div class="wrap method">
       <div>
-        <p class="label">06 · How we measured</p>
+        <p class="label">07 · How we measured</p>
         <h2>One text, {langs.length} languages.</h2>
       </div>
       <div class="prose">
@@ -350,7 +437,7 @@ yaptax demo --open</code></pre>
   <section class="section dots" id="free-check">
     <div class="wrap method">
       <div>
-        <p class="label">07 · Free Language Cost Check</p>
+        <p class="label">08 · Free Language Cost Check</p>
         <h2>Want us to measure it?</h2>
       </div>
       <div class="prose">
@@ -757,6 +844,81 @@ yaptax demo --open</code></pre>
     color: var(--ink-2);
   }
 
+  .pilot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .steps li {
+    counter-increment: step;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .steps h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.3rem;
+  }
+
+  .steps h3::before {
+    content: counter(step) " ";
+    margin-right: 0.35rem;
+    color: var(--red);
+    font-family: var(--mono);
+    font-size: 0.875rem;
+  }
+
+  .steps p {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .receipt {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .receipt dl {
+    margin: 1rem 0;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+
+  .receipt dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .receipt dd {
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .receipt .total {
+    border-bottom: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .receipt p {
+    margin: 0;
+  }
+
   .cut-num {
     font-family: var(--mono);
     font-size: clamp(1.4rem, 2.6vw, 1.9rem);
@@ -790,12 +952,19 @@ yaptax demo --open</code></pre>
     .cuts,
     .router,
     .monitor,
+    .pilot,
     .method {
       grid-template-columns: 1fr;
     }
 
     .bars :global(.bar) {
       grid-template-columns: 7.5rem minmax(0, 1fr) 3.75rem;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .steps {
+      grid-template-columns: 1fr;
     }
   }
 </style>
